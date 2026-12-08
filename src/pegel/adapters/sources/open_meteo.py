@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 SINGLE_RUNS_URL = "https://single-runs-api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://previous-runs-api.open-meteo.com/v1/forecast"
 # The newest ICON-D2 run Open-Meteo serves. A small static file, not a forecast request.
-META_URL = "https://api.open-meteo.com/data/dwd_icon_d2/static/meta.json"
+# Moved from dwd_icon_d2 in December 2026; the old path now redirects here with an empty body.
+META_URL = "https://api.open-meteo.com/data/dwd_icon_d2_native/static/meta.json"
 MODEL = "icon_d2"
 # Backfill requests: 70 points over 14 days can take a while, and retries are cheap there.
 ARCHIVE_TIMEOUT_SECONDS = 60.0
@@ -194,8 +195,8 @@ def _get_json(
 ) -> Any:
     """GET with `timeout` as the whole time per attempt, including a slowly trickling body.
 
-    Network errors and 5xx are retried with backoff up to `attempts`; 429 and other 4xx raise
-    at once.
+    Network errors and 5xx are retried with backoff up to `attempts`; 429, other 4xx and
+    redirects (3xx, not followed) raise at once.
     """
     for attempt in range(1, attempts + 1):
         try:
@@ -205,7 +206,7 @@ def _get_json(
         else:
             if status == 429:
                 raise RateLimitedError(f"rate limited: {_reason(body)}")
-            if status < 400:
+            if status < 300:
                 try:
                     return json.loads(body)
                 except ValueError:
