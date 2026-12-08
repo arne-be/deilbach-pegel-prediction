@@ -13,9 +13,14 @@ Three rules besides the Kalman gate:
   in between are forgotten, so a repeat of the spike isn't "seen recently".
 - After `restart_after_hours` without an accepted reading the filter starts over, so a real
   change during a data gap can't lock it out.
+- A start (the first reading, or after such a gap) waits for `restart_readings` readings and
+  starts from the first one near their median, so one wrong reading after an outage can't
+  become the reference and lock out the correct ones. Only these few readings are decided
+  late; until then they count as outliers.
 """
 
 import math
+import statistics
 from collections.abc import Sequence
 from datetime import datetime
 
@@ -32,25 +37,57 @@ class LevelFilter:
         self.settings = settings
         self.measurement_variance = settings.measurement_noise_cm**2
         self.recent: list[tuple[datetime, float]] = []  # accepted (time, value)
+        self.pending: list[tuple[datetime, float]] = []  # waiting to start the filter
         self.last_at: datetime | None = None
         # State: level and trend (cm/h), and its covariance [[p00, p01], [p10, p11]].
         self.level = 0.0
         self.trend = 0.0
         self.p00 = self.p01 = self.p10 = self.p11 = 0.0
 
-    def is_outlier(self, at: datetime, value: float) -> bool:
-        if self.last_at is None or _hours(at, self.last_at) > self.settings.restart_after_hours:
-            self.recent.clear()
-            self._restart(value)
-        elif self._fits(at, value):
+    def add(self, at: datetime, value: float) -> list[bool]:
+        """Outlier flags of the readings decided by this one, in the order they came."""
+        if self.pending or self._gap_before(at):
+            return self._add_pending(at, value)
+        return [self._is_outlier(at, value)]
+
+    def _gap_before(self, at: datetime) -> bool:
+        return self.last_at is None or _hours(at, self.last_at) > self.settings.restart_after_hours
+
+    def _add_pending(self, at: datetime, value: float) -> list[bool]:
+        stale: list[bool] = []
+        if self.pending and _hours(at, self.pending[-1][0]) > self.settings.restart_after_hours:
+            stale = [True] * len(self.pending)
+            self.pending = []
+        self.pending.append((at, value))
+        if len(self.pending) < self.settings.restart_readings:
+            return stale
+        pending, self.pending = self.pending, []
+        # median_low is one of the readings, so `start` always exists.
+        middle = statistics.median_low(level for _, level in pending)
+        start = next(
+            index
+            for index, (_, level) in enumerate(pending)
+            if abs(level - middle) <= self.settings.recent_tolerance_cm
+        )
+        self.recent.clear()
+        self._restart(pending[start][1])
+        self._accept(*pending[start])
+        later = [self._is_outlier(time, level) for time, level in pending[start + 1 :]]
+        return [*stale, *[True] * start, False, *later]
+
+    def _is_outlier(self, at: datetime, value: float) -> bool:
+        if self._fits(at, value):
             self._update(at, value)
         elif self._returned_to_recent_level(at, value):
             self._restart(value)
         else:
             return True
+        self._accept(at, value)
+        return False
+
+    def _accept(self, at: datetime, value: float) -> None:
         self.recent.append((at, value))
         self.last_at = at
-        return False
 
     def _returned_to_recent_level(self, at: datetime, value: float) -> bool:
         recent_hours = self.settings.recent_hours
@@ -97,9 +134,13 @@ class LevelFilter:
 
 
 def outlier_flags(values: Sequence[SeriesValue], settings: CleaningSettings) -> list[bool]:
-    """Runs a fresh filter over `values` (oldest first); True marks an outlier."""
+    """Runs a fresh filter over `values` (oldest first); True marks an outlier.
+
+    Readings still waiting for the filter to start at the end count as outliers for now.
+    """
     level_filter = LevelFilter(settings)
-    return [level_filter.is_outlier(value.valid_at, value.value) for value in values]
+    flags = [flag for value in values for flag in level_filter.add(value.valid_at, value.value)]
+    return flags + [True] * (len(values) - len(flags))
 
 
 def _hours(later: datetime, earlier: datetime) -> float:

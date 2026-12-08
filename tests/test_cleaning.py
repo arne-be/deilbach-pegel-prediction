@@ -49,8 +49,23 @@ def test_true_level_after_a_spike_that_passed_is_kept() -> None:
 
 def test_filter_restarts_after_a_long_gap() -> None:
     before = hourly([*STEADY])
-    after = hourly([60.0, 61.0], start=before[-1].valid_at + timedelta(hours=17))
-    assert outlier_flags([*before, *after], SETTINGS) == [False] * 8
+    after = hourly([60.0, 61.0, 61.0], start=before[-1].valid_at + timedelta(hours=17))
+    assert outlier_flags([*before, *after], SETTINGS) == [False] * 9
+
+
+def test_wrong_first_reading_after_an_outage_is_flagged() -> None:
+    before = hourly([*STEADY])
+    outage_end = before[-1].valid_at + timedelta(days=3)
+    after = hourly([40.0, -20.0, -20.0, -21.0, -20.0], start=outage_end)
+    assert outlier_flags([*before, *after], SETTINGS) == [*[False] * 6, True, *[False] * 4]
+
+
+def test_wrong_very_first_reading_is_flagged() -> None:
+    assert flagged([298.0, *STEADY]) == [298.0]
+
+
+def test_start_waits_for_enough_readings() -> None:
+    assert outlier_flags(hourly([-26.0, -26.0]), SETTINGS) == [True, True]
 
 
 def test_negative_levels_are_kept() -> None:
@@ -60,5 +75,7 @@ def test_negative_levels_are_kept() -> None:
 def test_flags_never_change_with_later_readings() -> None:
     values = hourly([*STEADY, 30.0, -26.0, 298.0, 298.0, -25.0, 10.0, 40.0, 60.0, -26.0])
     full = outlier_flags(values, SETTINGS)
-    prefixes = [outlier_flags(values[:end], SETTINGS) for end in range(1, len(values))]
+    # The filter's start is decided once it has seen restart_readings readings.
+    first = SETTINGS.restart_readings
+    prefixes = [outlier_flags(values[:end], SETTINGS) for end in range(first, len(values))]
     assert all(prefix == full[: len(prefix)] for prefix in prefixes)
