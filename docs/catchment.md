@@ -108,7 +108,7 @@ Whole runs from the hourly step and from the backfill share the same series. Onl
 
 #### Which run a forecast comes from
 
-Open-Meteo's model metadata says which run is the newest: `https://api.open-meteo.com/data/dwd_icon_d2/static/meta.json` has `last_run_initialisation_time` (the run's start, Unix seconds) and `last_run_availability_time` (when Open-Meteo started serving it). Runs start at 00, 03, … 21 UTC and come out about 85 minutes later (run 09:00 was served from 10:25).
+Open-Meteo's model metadata says which run is the newest: `https://api.open-meteo.com/data/dwd_icon_d2_native/static/meta.json` has `last_run_initialisation_time` (the run's start, Unix seconds) and `last_run_availability_time` (when Open-Meteo started serving it). Runs start at 00, 03, … 21 UTC and come out about 85 minutes later (run 09:00 was served from 10:25).
 
 The hourly step reads the metadata first. It then wants every run of the last 24 hours, up to the newest, that the live catchment series doesn't have yet. If there is none, it stops: no forecast request. Otherwise it fetches them newest first, at most 4 per hour: the level forecast needs the newest run, older ones only matter for training, so after a long outage the next hours fetch the rest. A run only 24 hours late still covers half the horizon; older ones are left to the run backfill below.
 

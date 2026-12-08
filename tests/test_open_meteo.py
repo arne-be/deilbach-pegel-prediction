@@ -191,3 +191,10 @@ def test_rate_limit_raises_at_once() -> None:
     with pytest.raises(RateLimitedError, match="Minutely"):
         fetch_run(client, POINTS, RUN_AT, HORIZON + 1)
     assert len(requests) == 1
+
+
+def test_redirect_raises_with_its_status() -> None:
+    client, requests = client_answering(httpx.Response(307, headers={"Location": "/elsewhere"}))
+    with pytest.raises(OpenMeteoError, match="HTTP 307"):
+        latest_run(client)
+    assert len(requests) == 1
