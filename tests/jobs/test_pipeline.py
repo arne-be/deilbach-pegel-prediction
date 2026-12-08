@@ -22,7 +22,11 @@ from pegel.jobs.pipeline import (
 )
 
 Conn = psycopg.Connection[TupleRow]
-CONFIG = load_config()
+_LOADED = load_config()
+# These tests feed one or two readings; the filter's start is tested in test_cleaning.py.
+CONFIG = _LOADED.model_copy(
+    update={"cleaning": _LOADED.cleaning.model_copy(update={"restart_readings": 1})}
+)
 STATION = CONFIG.station(CONFIG.forecast.station_id)
 ISSUED_AT = datetime(2026, 10, 12, 13, 30, tzinfo=UTC)
 LONG_AGO = datetime(2000, 1, 1, tzinfo=UTC)

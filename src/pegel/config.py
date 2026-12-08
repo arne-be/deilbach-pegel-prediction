@@ -173,6 +173,10 @@ class CleaningSettings(_Frozen):
     cap_hours: float = Field(gt=0)
     # Without an accepted reading for this long, the filter starts over from the next one.
     restart_after_hours: float = Field(gt=0)
+    # A start waits for this many readings and begins at the first near their median, so a
+    # single wrong reading after an outage can't become the reference. Odd, so the median
+    # isn't the lower of two middle readings.
+    restart_readings: int = Field(ge=1)
     # A reading back within recent_tolerance_cm of a level accepted in the last recent_hours
     # is accepted, so the true level after a spike that slipped through isn't rejected.
     recent_hours: float = Field(gt=0)

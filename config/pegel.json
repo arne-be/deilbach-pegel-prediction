@@ -108,6 +108,7 @@
     "trend_noise": 50,
     "cap_hours": 3,
     "restart_after_hours": 16,
+    "restart_readings": 3,
     "recent_hours": 12,
     "recent_tolerance_cm": 3,
     "warm_up_hours": 48
