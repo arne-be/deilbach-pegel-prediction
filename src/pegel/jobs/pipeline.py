@@ -217,7 +217,9 @@ def run_hourly(
     start = issued_at - timedelta(hours=config.forecast.ingest_lookback_hours)
     issue_minute = config.forecast.issue_minute
     ingest(fetch, conn, forecast_station, start, issued_at, issue_minute, live=True)
-    clean(conn, config, forecast_station, start, issued_at)
+    # Back as far as a filter start can wait, so readings it decides late still get written.
+    clean_start = min(start, issued_at - timedelta(hours=config.cleaning.restart_after_hours))
+    clean(conn, config, forecast_station, clean_start, issued_at)
     if publish is not None:
         publish_recent(conn, config, publish)
     upstream_start = issued_at - timedelta(hours=config.forecast.upstream_ingest_lookback_hours)

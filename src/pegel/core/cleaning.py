@@ -5,7 +5,7 @@ and the ones it accepted before. That is all the hourly job has when a reading a
 outliers never enter the state, so a spike can't drag the reference along. Why this filter
 and these parameters: `analysis/outliers/README.md` on PR #34 (docs/outlier-exploration).
 
-Three rules besides the Kalman gate:
+Four rules besides the Kalman gate:
 - The allowed change grows with the time since the last accepted reading only up to
   `cap_hours`; otherwise a sensor stuck at an error value would be accepted after a while.
 - A reading that fails the gate is still accepted if the level was there within the last
