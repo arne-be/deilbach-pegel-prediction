@@ -31,6 +31,8 @@
   --brand-foreground: oklch(97% 0.005 90);
   --accent: oklch(72% 0.18 50);
   --accent-foreground: oklch(18% 0.025 215);
+  /* Accent as text on the page background: darker, for 4.5:1 contrast. */
+  --accent-text: oklch(57% 0.16 50);
   --muted: oklch(96% 0.008 210);
   --muted-foreground: oklch(48% 0.02 215);
   --border: oklch(90% 0.008 210);
@@ -50,6 +52,7 @@
   :root:not([data-theme="light"]) {
     --background: oklch(18% 0.025 215);
     --foreground: oklch(97% 0.005 90);
+    --accent-text: oklch(72% 0.18 50);
     --muted: oklch(24% 0.025 215);
     --muted-foreground: oklch(76% 0.02 215);
     --border: oklch(32% 0.025 215);
@@ -62,6 +65,7 @@
 :root[data-theme="dark"] {
   --background: oklch(18% 0.025 215);
   --foreground: oklch(97% 0.005 90);
+  --accent-text: oklch(72% 0.18 50);
   --muted: oklch(24% 0.025 215);
   --muted-foreground: oklch(76% 0.02 215);
   --border: oklch(32% 0.025 215);

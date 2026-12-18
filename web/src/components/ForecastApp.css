@@ -68,7 +68,7 @@
   align-items: center;
   min-height: 44px;
   font-size: 16px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 500;
 }
 .verdict .portal:hover {
@@ -216,7 +216,7 @@
 .legal a {
   padding-block: 12px;
   white-space: nowrap;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 500;
 }
 /* On phones the link wraps to its own line; a "·" would dangle there. */
