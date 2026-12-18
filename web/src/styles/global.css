@@ -91,12 +91,14 @@ header.site .bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   height: 64px;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   min-height: 44px;
 }
 .brand img {
@@ -104,20 +106,21 @@ header.site .bar {
   height: 40px;
   border-radius: 6px;
   display: block;
+  flex-shrink: 0;
 }
 .brand span {
   font:
-    600 14px / 20px "Space Grotesk",
+    600 14px / 1.375 "Space Grotesk",
     system-ui,
     sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  min-width: 0;
   color: var(--foreground);
 }
 .topnav {
   display: none;
   align-items: center;
-  gap: 32px;
+  gap: 20px;
 }
 .topnav a {
   font-size: 14px;
@@ -140,7 +143,8 @@ header.site .bar {
   line-height: 16px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  white-space: nowrap;
   transition: filter 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .cta:hover {
@@ -188,18 +192,22 @@ header.site .bar {
   background: var(--muted);
   color: var(--foreground);
 }
-/* 1152 not the main site's 768: our nav has a sixth link ("Deilbach Pegel"), which doesn't fit below. */
-@media (min-width: 1152px) {
+/* Breakpoints as on the main site: CTA from sm (640), full nav from xl (1280). */
+@media (min-width: 640px) {
+  .cta {
+    display: inline-flex;
+  }
+  .mobilenav a.mobile-only {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
   .topnav {
     display: flex;
   }
   .topnav a,
-  .brand,
-  .cta {
+  .brand {
     white-space: nowrap;
-  }
-  .cta {
-    display: inline-flex;
   }
   .burger,
   .mobilenav {
