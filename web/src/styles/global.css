@@ -54,6 +54,12 @@ h1 {
     line-height: 1;
   }
 }
+/* One line under the h1 so the page says in plain text what and where it is. */
+.intro {
+  max-width: 65ch;
+  margin: -12px 0 24px;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+}
 .label {
   text-transform: uppercase;
   letter-spacing: 0.025em;

@@ -10,6 +10,10 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+// build.format "file" makes /index.html and / the same page; "/" is the one to index.
+const path = Astro.url.pathname.replace(/(^|\/)index\.html$/, "$1");
+const canonical = new URL(path, Astro.site).href;
+const previewImage = new URL("/og-image.png", Astro.site).href;
 const site = "https://energiekonzepte-ruhr.de";
 const nav = [
   { href: `${site}/energieberatung`, label: "Energieberatung" },
@@ -51,6 +55,18 @@ const footerNav = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Deilbach Pegel" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Deilbach Pegel Kupferdreh: Wasserstand und Hochwasser-Vorhersage" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
