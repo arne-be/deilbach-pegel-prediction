@@ -100,6 +100,19 @@ resource "aws_cloudfront_distribution" "site" {
     compress               = true
   }
 
+  # A private bucket answers a missing key with 403, so both map to the 404 page.
+  # This covers /api/* too: an API 404 keeps its status but gets this HTML body,
+  # which the page treats like any failed request.
+  dynamic "custom_error_response" {
+    for_each = [403, 404]
+    content {
+      error_code            = custom_error_response.value
+      response_code         = 404
+      response_page_path    = "/404.html"
+      error_caching_min_ttl = 10
+    }
+  }
+
   restrictions {
     geo_restriction {
       restriction_type = "none"
