@@ -9,10 +9,13 @@ import { horizonHours, supportReady } from "../lib/config";
 ---
 
 <Base
-  title="Deilbach Pegel Vorhersage"
-  description={`${horizonHours}-Stunden-Vorhersage des Wasserstands am Pegel Kupferdreh am Deilbach, mit Hochwasser-Stufen.`}
+  title="Deilbach Pegel Kupferdreh – Wasserstand und Hochwasser-Vorhersage"
+  description={`Aktueller Wasserstand des Deilbachs am Pegel Kupferdreh in Essen und Vorhersage für die nächsten ${horizonHours} Stunden, mit Hochwasser-Stufen. Stündlich neu.`}
 >
   <h1>Deilbach Pegel Vorhersage</h1>
+  <p class="intro">
+    {`Wasserstand des Deilbachs am Pegel Kupferdreh in Essen und Hochwasser-Vorhersage für die nächsten ${horizonHours} Stunden, stündlich neu.`}
+  </p>
   <noscript>
     <p class="legal">Die Vorhersage braucht JavaScript. Aktuelle Pegel: <a href={PORTAL_URL}>Hochwasserportal NRW</a></p>
   </noscript>
