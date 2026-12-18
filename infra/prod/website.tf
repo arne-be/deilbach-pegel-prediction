@@ -100,17 +100,14 @@ resource "aws_cloudfront_distribution" "site" {
     compress               = true
   }
 
-  # A private bucket answers a missing key with 403, so both map to the 404 page.
-  # This covers /api/* too: an API 404 keeps its status but gets this HTML body,
-  # which the page treats like any failed request.
-  dynamic "custom_error_response" {
-    for_each = [403, 404]
-    content {
-      error_code            = custom_error_response.value
-      response_code         = 404
-      response_page_path    = "/404.html"
-      error_caching_min_ttl = 10
-    }
+  # Missing keys come back as 404 because CloudFront may list the bucket (site_bucket
+  # policy). This covers /api/* too: an API 404 gets this HTML body, which the page
+  # treats like any failed request. 403 stays unmapped, so a broken API signature shows.
+  custom_error_response {
+    error_code            = 404
+    response_code         = 404
+    response_page_path    = "/404.html"
+    error_caching_min_ttl = 10
   }
 
   restrictions {
@@ -131,6 +128,23 @@ data "aws_iam_policy_document" "site_bucket" {
   statement {
     actions   = ["s3:GetObject"]
     resources = ["${aws_s3_bucket.site.arn}/*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.site.arn]
+    }
+  }
+
+  # Without it S3 answers a missing key with 403 instead of 404.
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.site.arn]
 
     principals {
       type        = "Service"
